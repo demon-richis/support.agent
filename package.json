@@ -1,0 +1,17 @@
+{
+  "name": "emoji-steal-bot",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "discord.js": "14.28.1",
+    "tesseract.js": "7.0.0"
+  }
+}
