@@ -1,3 +1,0 @@
-const modules=[require('./discord'),require('./web'),require('./files'),require('./code'),require('./memory')];const definitions=modules.flatMap(m=>m.definitions),handlers=Object.assign({},...modules.map(m=>m.handlers));
-async function execute(name,args,ctx){const fn=handlers[name];if(!fn)return `Tool error: unknown tool ${name}.`;try{return String(await fn(args,ctx)).slice(0,12000);}catch(e){const msg=String(e?.message||'operation failed').replace(/(?:sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9_]{20,}|[A-Za-z0-9_-]{30,})/g,'[REDACTED]');return `Tool error: ${msg.slice(0,500)}`;}}
-module.exports={definitions,execute,handlers};
