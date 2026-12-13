@@ -1,3 +1,3 @@
 const commands=['agent','agent-reset','agent-usage','agent-model'].map(name=>require(`./${name}`).toJSON());
-async function register(client){const {REST,Routes}=require('discord.js');const rest=new REST({version:'10'}).setToken(process.env.DISCORD_TOKEN);await rest.put(Routes.applicationCommands(process.env.CLIENT_ID),{body:commands});}
+async function register(client){const {REST,Routes}=require('discord.js');const appId=client.application?.id;if(!appId)throw new Error('Discord application ID is unavailable after login.');const rest=new REST({version:'10'}).setToken(process.env.DISCORD_TOKEN);const guildId=process.env.GUILD_ID?.trim();const route=guildId?Routes.applicationGuildCommands(appId,guildId):Routes.applicationCommands(appId);const result=await rest.put(route,{body:commands});console.log(`Registered ${result.length} ${guildId?`guild (${guildId})`:'global'} slash commands for application ${appId}.`);}
 module.exports={commands,register};

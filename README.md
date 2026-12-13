@@ -13,15 +13,15 @@ A modular Discord server agent powered by the OpenAI-compatible AI endpoint supp
 - A bot-hosting.net account/service that provides `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `BOTHOSTING_AI_MODEL` to the process.
 
 1. Clone this repository and run `npm install`.
-2. Copy `.env.example` to `.env` for local operation. Set `DISCORD_TOKEN`, `CLIENT_ID`, and the IDs in `ALLOWED_USER_IDS` and/or `ALLOWED_ROLE_IDS`. The bot-hosting AI variables are injected by that platform and must not be committed.
+2. Copy `.env.example` to `.env` for local operation. Set `DISCORD_TOKEN` and the IDs in `ALLOWED_USER_IDS` and/or `ALLOWED_ROLE_IDS`. The bot reads its application ID after login. Optionally set `GUILD_ID` for immediate server-specific command registration. The bot-hosting AI variables are injected by that platform and must not be committed.
 3. Invite the bot to your server with the permissions listed below, and enable the required privileged intents in the Discord Developer Portal.
-4. Run `npm start`. On startup the bot registers its application slash commands globally. Global command propagation can take a short time.
+4. Run `npm start`. On startup the bot registers its application slash commands. Set `GUILD_ID` to your test server ID for immediate guild-scoped commands; without it, commands are registered globally and may take up to an hour to appear.
 
 ### bot-hosting.net deployment
 
 1. Create a Node.js application/service and connect it to this GitHub repository (`demon-richis/support.agent`), using the `main` branch.
 2. Set the start command to `npm start` (the platform will install dependencies from `package.json`/`package-lock.json`).
-3. Add `DISCORD_TOKEN` and `CLIENT_ID` as private environment variables. Add comma-separated `ALLOWED_USER_IDS` and/or `ALLOWED_ROLE_IDS`; at least one should be populated unless access is intentionally limited to each server owner. Optionally set `MAX_STEPS`, `DAILY_TOKEN_CAP_PER_USER`, `REQUESTS_PER_MINUTE`, and `AGENT_TOOL_MODE=json` only when necessary.
+3. Add `DISCORD_TOKEN` as a private environment variable. Add comma-separated `ALLOWED_USER_IDS` and/or `ALLOWED_ROLE_IDS`; at least one should be populated unless access is intentionally limited to each server owner. For commands to show immediately in your server, set `GUILD_ID` to that server's ID (enable Developer Mode in Discord, then right-click the server and choose **Copy Server ID**). Leave it unset for global registration, which can take up to an hour. Optionally set `MAX_STEPS`, `DAILY_TOKEN_CAP_PER_USER`, `REQUESTS_PER_MINUTE`, and `AGENT_TOOL_MODE=json` only when necessary.
 4. Confirm bot-hosting.net has injected `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `BOTHOSTING_AI_MODEL`. Do not paste these into source code or commit them.
 5. Enable `Guilds`, `GuildMessages`, `MessageContent`, and `GuildMembers` intents for the bot. Keep the service running, then invite the bot with the OAuth2 `bot` and `applications.commands` scopes.
 6. Test `/agent-usage`, `/agent`, a text attachment, and a mention request after deployment.
