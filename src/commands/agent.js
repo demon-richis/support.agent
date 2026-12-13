@@ -1,0 +1,1 @@
+const {SlashCommandBuilder}=require('discord.js');module.exports=new SlashCommandBuilder().setName('agent').setDescription('Ask the AI agent to complete a task').addStringOption(o=>o.setName('task').setDescription('What should the agent do?').setRequired(true).setMaxLength(4000)).addAttachmentOption(o=>o.setName('attachment').setDescription('Optional text file or image'));

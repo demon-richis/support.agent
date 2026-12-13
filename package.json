@@ -1,17 +1,24 @@
 {
-  "name": "emoji-steal-bot",
+  "name": "discord-ai-agent",
   "version": "1.0.0",
+  "description": "A permission-aware AI agent bot for Discord",
   "main": "src/index.js",
+  "type": "commonjs",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "test:tools": "node scripts/test-tools.js",
+    "check": "node scripts/check.js",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=18.17"
   },
   "dependencies": {
-    "@tesseract.js-data/eng": "1.0.0",
-    "discord.js": "14.28.1",
-    "tesseract.js": "7.0.0"
+    "axios": "^1.7.9",
+    "better-sqlite3": "^11.7.0",
+    "cheerio": "^1.0.0",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.7",
+    "openai": "^4.77.0"
   }
 }

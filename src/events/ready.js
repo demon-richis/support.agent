@@ -1,0 +1,1 @@
+module.exports=async client=>{console.log(`Ready as ${client.user.tag}`);try{await require('../commands').register(client);console.log('Slash commands registered.');}catch(e){console.error('Slash command registration failed:',e.message);}};

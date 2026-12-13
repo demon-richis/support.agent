@@ -1,34 +1,60 @@
-# Emoji Steal Bot
+# Discord AI Agent
 
-## Requirements
-- Node.js 18.17+
-- ffmpeg (Windows: `winget install ffmpeg`, then restart VS Code)
-- Optional, for animated WebP: ImageMagick (`winget install ImageMagick.ImageMagick`)
+A modular Discord server agent powered by the OpenAI-compatible AI endpoint supplied by bot-hosting.net. It can operate server-management tools, search and fetch public webpages, manipulate files inside `workspace/`, execute short JavaScript/Python snippets, and retain per-user notes and conversation context.
 
-## Run in VS Code
-1. File → Open Folder → `emoji-steal-bot`
-2. Terminal: `npm install`
-3. Press `F5` (or `npm start`)
-4. First run asks for the Discord token and saves it in `.env`
-5. Open the invite link printed in the terminal
+## Tool-calling compatibility
 
-## Structure
+**Detected mode: native OpenAI tool calling is supported.** The compatibility probe successfully received a `tool_calls` response from the configured API endpoint (tested against the first model returned by its `/models` endpoint). The bot therefore uses OpenAI `tools`/`tool_calls` by default. If a deployment endpoint does not support native tool calling, set `AGENT_TOOL_MODE=json`; the same tool handlers then use the JSON protocol (`{"tool":"name","args":{...}}` / `{"final":"text"}`). To rerun the probe, set the hosting environment variables and run `npm run test:tools -- <model>` if `BOTHOSTING_AI_MODEL` is not present in your local shell.
+
+## Requirements and setup
+
+- Node.js 18.17 or newer.
+- A Discord application and bot, with its token kept private.
+- A bot-hosting.net account/service that provides `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `BOTHOSTING_AI_MODEL` to the process.
+
+1. Clone this repository and run `npm install`.
+2. Copy `.env.example` to `.env` for local operation. Set `DISCORD_TOKEN`, `CLIENT_ID`, and the IDs in `ALLOWED_USER_IDS` and/or `ALLOWED_ROLE_IDS`. The bot-hosting AI variables are injected by that platform and must not be committed.
+3. Invite the bot to your server with the permissions listed below, and enable the required privileged intents in the Discord Developer Portal.
+4. Run `npm start`. On startup the bot registers its application slash commands globally. Global command propagation can take a short time.
+
+### bot-hosting.net deployment
+
+1. Create a Node.js application/service and connect it to this GitHub repository (`demon-richis/support.agent`), using the `main` branch.
+2. Set the start command to `npm start` (the platform will install dependencies from `package.json`/`package-lock.json`).
+3. Add `DISCORD_TOKEN` and `CLIENT_ID` as private environment variables. Add comma-separated `ALLOWED_USER_IDS` and/or `ALLOWED_ROLE_IDS`; at least one should be populated unless access is intentionally limited to each server owner. Optionally set `MAX_STEPS`, `DAILY_TOKEN_CAP_PER_USER`, `REQUESTS_PER_MINUTE`, and `AGENT_TOOL_MODE=json` only when necessary.
+4. Confirm bot-hosting.net has injected `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `BOTHOSTING_AI_MODEL`. Do not paste these into source code or commit them.
+5. Enable `Guilds`, `GuildMessages`, `MessageContent`, and `GuildMembers` intents for the bot. Keep the service running, then invite the bot with the OAuth2 `bot` and `applications.commands` scopes.
+6. Test `/agent-usage`, `/agent`, a text attachment, and a mention request after deployment.
+
+## Commands
+
+- `/agent task:<text> [attachment]` — run a task; supports text-file attachments and image URLs.
+- `/agent-reset` — clear the user's conversation history (saved notes are kept).
+- `/agent-usage` — show the user's daily/monthly tokens and global monthly usage against the stated 5,000,000-token platform limit.
+- `/agent-model` — display the configured model to the server owner.
+- Mention the bot in a server message followed by a task to invoke text mode.
+
+## Discord permissions
+
+Grant only the capabilities your server requires. Suggested bot permissions: View Channels, Send Messages, Read Message History, Embed Links, Attach Files, Manage Channels, Manage Roles, Manage Messages, Kick Members, Ban Members, Moderate Members, and View Server Insights. Role placement matters: the bot's highest role must be above roles/members it manages. Enable the `Guilds`, `GuildMessages`, `MessageContent`, and `GuildMembers` gateway intents; the last two are privileged intents that must be enabled in the developer portal.
+
+## Safety and limits
+
+- Users/roles are allowlisted with `ALLOWED_USER_IDS` and `ALLOWED_ROLE_IDS`; the server owner is always allowed. An empty list does **not** allow every user.
+- Requester permissions and bot permissions are checked before server actions. Discord role hierarchy still applies.
+- Channel/role deletion, kicks, bans, purges, and workspace file deletion require a private requester-only button confirmation; no confirmation in 60 seconds cancels the action.
+- Per-user rate limit defaults to 5 requests per minute. `DAILY_TOKEN_CAP_PER_USER` defaults to 100,000. `MAX_STEPS` defaults to 10 and is capped at 10.
+- Web fetch accepts public HTTP(S) links and limits extracted text to 8,000 characters. File operations are restricted to `workspace/`. Code runs as a child process with environment variables stripped, 15-second timeout, and bounded output. Note: child-process execution is not a full operating-system sandbox; only use this bot in a trusted hosting environment and limit access to trusted users.
+- SQLite stores usage, saved notes, and a short per-user conversation history in `data/agent.db`.
+- Tool exceptions are returned to the model as short error text; credentials and environment values are not included in bot responses.
+
+## Checks
+
+```sh
+npm install
+npm run check
+npm run test:tools -- <model>  # optional live API compatibility probe
+npm start
 ```
-src/index.js   Discord commands, buttons, setup
-src/bulk.js    steal from servers / many emojis
-src/status.js  live progress + bot status
-src/common.js  shared checks and errors
-src/media.js   download + ffmpeg conversion
-src/names.js   name from text on the image (offline OCR)
-src/manage.js  /rename and /remove
-.vscode/       F5 run config
-```
 
-## Use
-- `/steal image:` or `link:` (optional `name:`). Name = text written on the image
-- `/rename target: name:` and `/remove target:` (needs Manage Expressions)
-- `/stealserver server:` pick a server (bot and you both in it), or paste an ID / invite of a public (Discoverable) server
-- Paste 2+ custom emojis into `/steal link:` to bulk steal
-- Right-click a message → Apps → **Steal Emoji**
-
-Never share `.env`.
+The compatibility probe requires working hosting API credentials and makes a real model request. Never include credentials in issue reports or commits.
